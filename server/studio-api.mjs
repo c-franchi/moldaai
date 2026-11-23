@@ -1,3 +1,4 @@
+import {ensureSafariForminha} from './studio-safari-preset.mjs';
 import {ensureStudioClassifications} from './studio-classifications.mjs';
 import {modelIdentity} from '../public/studio-library.mjs';
 import {studioThumbnail} from './studio-thumbnail.mjs';
@@ -17,6 +18,7 @@ export async function studioAPI(r,env,user,{json,fail,readJSON,bodyLimited,detec
  const valid=body=>{try{return validateDocument(body)}catch(e){fail(400,e.message)}};
  const text=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
  if(path==='/api/admin/studio/templates'&&method==='GET'){
+  await ensureSafariForminha(db);
   await db.prepare('CREATE TABLE IF NOT EXISTS studio_archives(template_id TEXT PRIMARY KEY,archived_at TEXT NOT NULL)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS studio_trash(template_id TEXT PRIMARY KEY,deleted_at TEXT NOT NULL)').run();
   const deleted=new URL(r.url).searchParams.get('deleted')==='1',archived=new URL(r.url).searchParams.get('archived')==='1';
