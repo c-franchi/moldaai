@@ -1,3 +1,4 @@
+import {nestedImposition} from './studio-nesting.mjs';
 import {geometry,STRUCTURES,orderedLayers,artAreas} from './studio-model.mjs';
 import {layerBounds} from './studio-selection.mjs';
 export function printBounds(d){
@@ -25,6 +26,7 @@ export function impositionPlan(d){
  for(const [rows,cols,rot,w,h] of [[a,n0,false,bw,bh],[b,n1,true,bh,bw]])for(let row=0;row<rows;row++){for(let col=0;col<cols;col++){const x=s.margin+col*(w+gap);placements.push(transpose?{x:y,y:x,w:h,h:w,rotation:rot?0:90}:{x,y,w,h,rotation:rot?90:0});}y+=h+gap;}
  best={width,height,bounds,placements,capacity:count};
  }}
+ best=nestedImposition(d,bounds,s,best);
  if(!best)throw new Error('O molde não cabe no A4 com estas margens. Reduza a margem ou use uma peça por folha.');
  const quantity=s.quantity||best.capacity,sheets=Math.ceil(quantity/best.capacity);if(sheets>100)throw new Error('Gere no máximo 100 folhas por PDF. Reduza a quantidade.');
  return{...best,quantity,sheets,margin:s.margin,gap:s.gap,scale:1};

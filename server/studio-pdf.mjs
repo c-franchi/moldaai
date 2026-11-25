@@ -1,3 +1,4 @@
+import {impositionPlan} from '../public/studio-imposition.mjs';
 import {layerMatrix} from '../public/studio-transform.mjs';
 import {printFoldDocument} from '../public/studio-folded-faces.mjs';
 import {shadowPNG} from './studio-shadow.mjs';
@@ -23,7 +24,7 @@ export async function renderStudioPDF(document,values,loadAsset,{approved=false,
  const coords=([x,y])=>[x*MM,(spec.height-y)*MM];
  const line=(a,b,options={})=>{const [x,y]=coords(a),[xx,yy]=coords(b);page.drawLine({start:{x,y},end:{x:xx,y:yy},thickness:.25*MM,color:rgb(.25,.25,.25),...options});};
  const polygon=(points,fill)=>{page.drawSvgPath('M '+points.map(p=>p.join(' ')).join(' L ')+' Z',{x:0,y:spec.height*MM,scale:MM,color:fill,borderWidth:0});};
- for(const face of geo.faces)polygon(face.points,color(d.background));
+ if(!(d.structure==='art-a4'&&impositionPlan(d)?.method==='contour'))for(const face of geo.faces)polygon(face.points,color(d.background));
  const rawAssets=new Map(),shadowCache=new Map(),cache=new Map(),fontCache=new Map([['sans',font]]);
  const clipLayer=l=>{if(!l.face)return;const ops=imageClipPolygons(d.structure,l.face,d.dimensions,d.paths).flatMap(p=>{const ps=p.map(coords);return [moveTo(...ps[0]),...ps.slice(1).map(p=>lineTo(...p)),closePath()];});page.pushOperators(...ops,clip(),endPath());};
  const rotate=l=>{page.pushOperators(concatTransformationMatrix(...layerMatrix(l,MM,spec.height)));};
